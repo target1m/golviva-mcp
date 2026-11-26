@@ -7,8 +7,9 @@
 **Who wins the match? What is every footballer really worth? Ask your assistant.**
 
 Match predictions for 26 leagues, the European club competitions and national teams, season projections,
-independent player valuations with the reasons behind them, plus live scores, match centres, league tables,
-stat leaders and transfer news, in Claude, ChatGPT, Cursor, VS Code and any other MCP client.
+model-adjusted player valuations with the reasons in euros, plus live scores, match centres with where to watch and
+the official highlights, league tables as they stand, stat leaders and transfer news, in Claude, ChatGPT, Codex,
+Cursor, VS Code and any other MCP client.
 
 [![Setup & live demo](https://img.shields.io/badge/golviva.com-setup%20%26%20live%20demo-18603F)](https://golviva.com/mcp)
 [![MCP](https://img.shields.io/badge/MCP-Streamable%20HTTP-0B3022)](https://modelcontextprotocol.io)
@@ -27,7 +28,7 @@ stat leaders and transfer news, in Claude, ChatGPT, Cursor, VS Code and any othe
 
 [Golviva](https://golviva.com/) is a football site and app built around the goal: live scores and match pages
 first, and behind them a statistical match model and its own estimated transfer value for every player in 26
-leagues, shown next to the market value with the gap explained factor by factor. This repository documents
+leagues, shown next to the market value with the gap explained in euros, factor by factor. This repository documents
 Golviva's **hosted MCP server**, which puts the predictions, the valuations and the live game straight into your
 assistant. Answers render as **interactive cards** in clients that support MCP Apps (Claude, ChatGPT), and as clean
 structured data everywhere else.
@@ -43,12 +44,24 @@ https://api.golviva.com/mcp
 Sign in with Apple or Google when your client asks. Every account includes a **free daily allowance** of tool
 calls; a typical question uses one to three.
 
-**Claude** (web, desktop, mobile): Settings → Connectors → **Add custom connector** → name it *Golviva*, paste the
-URL → **Connect** → sign in.
+**Claude** (web, desktop, mobile): Customize → Connectors → **+ Add** → **Add custom connector** → name it
+*Golviva*, paste the URL and continue → sign in. Then switch it on from the **+** menu of a chat. The Free plan takes
+one custom connector; on Team and Enterprise plans an owner adds it first, under Organization settings → Connectors.
 
-**ChatGPT**: open [Plugins](https://chatgpt.com/plugins) → **+** → **Add custom MCP server** → name *Golviva*,
-paste the URL, authentication **OAuth** → confirm and **Create as a plugin** → sign in, then type **@Golviva** in a
-chat (or pick it from the **+** menu). Custom MCP servers depend on your ChatGPT plan and workspace settings.
+**ChatGPT**: on any plan, install Golviva in one step from
+[ChatGPT's plugin directory](https://chatgpt.com/plugins/plugin_asdk_app_6ac5089152f48191a87486395f4fbef1) (it is
+still listed under our former name while the Golviva listing is reviewed). Or add it as a custom MCP server, which
+needs ChatGPT Business, Enterprise or Edu (Pro with read-only access), on the web: open
+[Plugins](https://chatgpt.com/plugins) → **+** → **Add custom MCP server** → name *Golviva*, paste the URL,
+authentication **OAuth** → confirm and **Create as a plugin** → sign in, then type **@Golviva** in a chat (or pick it
+from the **+** menu).
+
+**Codex** (the Codex CLI, its IDE extension and the ChatGPT desktop app share this setting):
+
+```bash
+codex mcp add golviva --url https://api.golviva.com/mcp
+codex mcp login golviva
+```
 
 **Claude Code**
 
@@ -104,13 +117,15 @@ claude mcp add --transport http golviva https://api.golviva.com/mcp --header "Au
 | *"Who wins when Germany play the Netherlands?"* | `get_match_prediction`: national-team matches are predicted too |
 | *"Who will win the Premier League, and who will go down?"* | `get_season_projection`: every club's title, top-four, Europe and relegation chances |
 | *"What are Golviva's match predictions for today?"* | `get_predictions`: the model's most confident calls of the day, graded after the final whistle |
-| *"What is Lamine Yamal really worth, and why?"* | `get_player`: value against market, the verdict, the factors behind it, value history |
-| *"Compare Arda Güler, Florian Wirtz and Jamal Musiala."* | `compare_players`: one card, every factor side by side |
+| *"What is Lamine Yamal really worth, and why?"* | `get_player`: value against market, the verdict, why in euros factor by factor, value history, every season's club |
+| *"Compare Arda Güler, Florian Wirtz and Jamal Musiala."* | `compare_players`: one card, every factor in euros side by side |
 | *"Left-footed centre-backs under 23 in Serie A worth less than €30M."* | `find_players`: a scouting shortlist |
 | *"Who are the most undervalued players in the Premier League?"* | `get_rankings`: where Golviva sees more than the market |
 | *"What are today's scores?"* | `get_matches`: live, finished and upcoming, by competition |
 | *"Show me the match centre of Atlético against Barcelona."* | `get_match`: events, team statistics, line-ups with ratings, the model's call |
-| *"Show me the Süper Lig table."* | `get_standings`: points, form, qualification and relegation zones |
+| *"Where can I watch Real Madrid's next match in Germany?"* | `get_team_fixtures`, then `get_match`: the TV channels showing it there |
+| *"Show me the goals from Arsenal's last match."* | `get_match`: the official highlight videos that play where you are |
+| *"What does the Süper Lig table look like right now?"* | `get_standings`: the table as it stands, matches in play counted, with form and the zones |
 | *"Who are the Champions League top scorers?"* | `get_stat_leaders`: season leaderboards across competitions |
 | *"Any Galatasaray transfer news?"* | `get_transfer_news`: confirmed deals and rumours with their reliability |
 
@@ -152,6 +167,9 @@ tables move as Golviva updates them.</sub>
   Poland, Croatia, Norway and Sweden. Leagues that split in two or end in play-offs have none.
 - **Live scores, match centres and tables** for those competitions and many more: second divisions, domestic
   cups, the other continental club competitions and national-team tournaments.
+- **Where to watch and highlights**: the TV channels showing a match in your country (listings by country for the
+  matches on Golviva's boards, usually from about three days before kick-off) and, once it is over, the official
+  highlight videos from the rights holders' YouTube channels, the ones that play where you are.
 - **Stat leaders** for the leagues, the European and domestic cups and the national-team competitions, back to
   2020.
 
@@ -173,7 +191,10 @@ tables move as Golviva updates them.</sub>
 ## How Golviva values a player
 
 Golviva starts from the market value and expresses **where it disagrees**. Each factor multiplies the value,
-every factor is bounded, and thin data keeps the estimate close to the market rather than inventing a story.
+every factor is bounded, and thin data keeps the estimate close to the market rather than inventing a story. The
+answer tells the gap in euros, the way golviva.com's player pages do: one sentence with the main reasons ("Golviva
+rates Arda Güler €8M above the market, mainly because of his performance and his age", November 2026) and each
+factor's share, which add up to the gap.
 
 | Factor | What it measures |
 |---|---|
@@ -205,8 +226,8 @@ so your client can show what a call does before you allow it. Most arguments tak
 
 | Tool | What it does |
 |---|---|
-| `get_player` | A player's Golviva value next to the market value, the gap and its verdict, the factor breakdown, value history, season stats, transfers, contract and similar players. |
-| `compare_players` | 2–4 players side by side: values, age, position, performance percentile, every valuation factor and this season's output. |
+| `get_player` | A player's Golviva value next to the market value, the gap and its verdict, why in euros (the main reasons in one sentence, each factor's share), value history, every season with its club, transfers, contract and similar players; rates a transfer fee you name. |
+| `compare_players` | 2–4 players side by side: values, age, position, performance percentile, every valuation factor in euros and this season's output. |
 | `find_players` | Scout by league, club, nation, position, age, preferred foot and value range; sort by value, market value, undervalued, overvalued, youth, performance or recent rise. |
 | `get_rankings` | Most valuable, most undervalued or overvalued (€10M+), biggest risers or fallers, wonderkids (21 and under). |
 | `search_football` | Find players, clubs, leagues and national teams by name, accents optional. |
@@ -225,9 +246,9 @@ so your client can show what a call does before you allow it. Most arguments tak
 | Tool | What it does |
 |---|---|
 | `get_matches` | Live scores, results and fixtures (live, today, yesterday, tomorrow or any date) across leagues, European and domestic cups and national-team tournaments. |
-| `get_match` | One match in depth: score, event timeline, team statistics, line-ups with ratings and the model's chances. |
+| `get_match` | One match in depth: score, event timeline, team statistics, line-ups with ratings, the model's chances, the TV channels showing it in your country and, once it is over, its official highlight videos. |
 | `get_team_fixtures` | A club's or national team's next or most recent matches. |
-| `get_standings` | A competition's table with form and qualification, promotion and relegation zones. |
+| `get_standings` | A competition's table as it stands (matches in play counted at their current score and marked), with form and qualification, promotion and relegation zones. |
 
 ### Statistics & transfers
 
@@ -245,6 +266,8 @@ Every argument, type and default, generated from the server's own registrations:
 - **You sign in with Apple or Google.** Golviva sees the tool calls your assistant makes, never your
   conversation. If your assistant asks for it when you connect (ChatGPT does), Golviva shares your account's
   e-mail address and name with it; the sign-in screen says so before you allow it.
+- **Your country, for TV listings only.** `get_match` lists the channels of the country your assistant passes (ChatGPT
+  may send an approximate location); it is used for that answer and not stored.
 - **Free daily allowance** for every account. Usage, connected apps and API keys live at
   [golviva.com/mcp](https://golviva.com/mcp#account); disconnecting an app ends its access immediately.
 - Full details: [privacy policy](https://golviva.com/privacy) · [terms of service](https://golviva.com/terms) ·
@@ -257,8 +280,8 @@ answer. This repository is also an installable **plugin** with four skills:
 
 | Skill | What it teaches |
 |---|---|
-| [`follow-matches-and-tables`](skills/follow-matches-and-tables/SKILL.md) | Scores, match centres, fixtures, tables, match predictions and season projections: UTC dates, local kick-off times, never an invented score, probabilities never sold as certainties |
-| [`value-and-compare-players`](skills/value-and-compare-players/SKILL.md) | Read a valuation honestly: value against market, the ±5 % fair band, what each factor means, and when thin data keeps the value close to the market |
+| [`follow-matches-and-tables`](skills/follow-matches-and-tables/SKILL.md) | Scores, match centres, fixtures, tables as they stand, where to watch, highlights, match predictions and season projections: UTC dates, local kick-off times, never an invented score, channel or link, probabilities never sold as certainties |
+| [`value-and-compare-players`](skills/value-and-compare-players/SKILL.md) | Read a valuation honestly: value against market, the ±5 % fair band, the gap in euros and what each factor means, and when thin data keeps the value close to the market |
 | [`scout-and-rank-players`](skills/scout-and-rank-players/SKILL.md) | Turn a scouting brief into filters, pick the right ranking, read squads, leagues and national teams |
 | [`stats-and-transfer-news`](skills/stats-and-transfer-news/SKILL.md) | Leaderboards by competition and season; transfer news with its reliability spelled out |
 
