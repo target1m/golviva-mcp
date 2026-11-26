@@ -3,7 +3,7 @@
   "name": "com.golviva/golviva",
   "title": "Golviva",
   "description": "Football match predictions, title race chances, player valuations, live scores, tables and news.",
-  "version": "2.1.0",
+  "version": "2.3.0",
   "websiteUrl": "https://golviva.com/mcp",
   "repository": {
     "url": "https://github.com/target1m/golviva-mcp",
