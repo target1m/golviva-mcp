@@ -49,8 +49,8 @@ calls; a typical question uses one to three.
 one custom connector; on Team and Enterprise plans an owner adds it first, under Organization settings → Connectors.
 
 **ChatGPT**: on any plan, install Golviva in one step from
-[ChatGPT's plugin directory](https://chatgpt.com/plugins/plugin_asdk_app_6ac5089152f48191a87486395f4fbef1) (it is
-still listed under our former name while the Golviva listing is reviewed). Or add it as a custom MCP server, which
+[ChatGPT's plugin directory](https://chatgpt.com/plugins/plugin_asdk_app_6afada667f248191b7e48744b6873c1e): press
+**Connect** and sign in. Or add it as a custom MCP server, which
 needs ChatGPT Business, Enterprise or Edu (Pro with read-only access), on the web: open
 [Plugins](https://chatgpt.com/plugins) → **+** → **Add custom MCP server** → name *Golviva*, paste the URL,
 authentication **OAuth** → confirm and **Create as a plugin** → sign in, then type **@Golviva** in a chat (or pick it
