@@ -1,7 +1,5 @@
 <div align="center">
 
-<img src="https://raw.githubusercontent.com/target1m/golviva-mcp/master/assets/logo.png" width="84" height="84" alt="Golviva">
-
 # Golviva MCP server
 
 **Who wins the match? What is every footballer really worth? Ask your assistant.**
@@ -11,18 +9,7 @@ model-adjusted player valuations with the reasons in euros, plus live scores, ma
 the official highlights, league tables as they stand, stat leaders and transfer news, in Claude, ChatGPT, Codex,
 Cursor, VS Code and any other MCP client.
 
-[![Setup & live demo](https://img.shields.io/badge/golviva.com-setup%20%26%20live%20demo-18603F)](https://golviva.com/mcp)
-[![MCP](https://img.shields.io/badge/MCP-Streamable%20HTTP-0B3022)](https://modelcontextprotocol.io)
-[![Read-only](https://img.shields.io/badge/tools-18%20read--only-18603F)](#tools)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
-
-[![Add to Cursor](https://cursor.com/deeplink/mcp-install-dark.svg)](https://cursor.com/install-mcp?name=golviva&config=eyJ1cmwiOiJodHRwczovL2FwaS5nb2x2aXZhLmNvbS9tY3AifQ%3D%3D)
-[![Install in VS Code](https://img.shields.io/badge/VS_Code-Install_Golviva-0098FF?logo=visualstudiocode&logoColor=white)](https://insiders.vscode.dev/redirect/mcp/install?name=golviva&config=%7B%22type%22%3A%22http%22%2C%22url%22%3A%22https%3A%2F%2Fapi.golviva.com%2Fmcp%22%7D)
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/target1m/golviva-mcp/master/assets/hero-dark.png">
-  <img src="https://raw.githubusercontent.com/target1m/golviva-mcp/master/assets/hero-light.png" width="880" alt="Two Golviva cards: the match prediction for Atlético Madrid against Barcelona, with the win, draw and loss chances, the likeliest scores and scorers and the line-ups, and Lamine Yamal's valuation with the factor breakdown and value history">
-</picture>
+[Setup and live demo](https://golviva.com/mcp) · [Add to Cursor](https://cursor.com/install-mcp?name=golviva&config=eyJ1cmwiOiJodHRwczovL2FwaS5nb2x2aXZhLmNvbS9tY3AifQ%3D%3D) · [Install in VS Code](https://insiders.vscode.dev/redirect/mcp/install?name=golviva&config=%7B%22type%22%3A%22http%22%2C%22url%22%3A%22https%3A%2F%2Fapi.golviva.com%2Fmcp%22%7D)
 
 </div>
 
@@ -85,14 +72,13 @@ gemini extensions install https://github.com/target1m/golviva-mcp
 
 Then run `/mcp auth golviva` once inside Gemini CLI to sign in.
 
-**Cursor**: use the **Add to Cursor** button above, or add it to `~/.cursor/mcp.json` and click *Needs login* (the
-repository is also a Cursor plugin with the four skills, `.cursor-plugin/`):
+**Cursor**: use the **Add to Cursor** link above, or add it to `~/.cursor/mcp.json` and click *Needs login*:
 
 ```json
 { "mcpServers": { "golviva": { "url": "https://api.golviva.com/mcp" } } }
 ```
 
-**VS Code**: use the **Install in VS Code** button above, or:
+**VS Code**: use the **Install in VS Code** link above, or:
 
 ```bash
 code --add-mcp '{"name":"golviva","type":"http","url":"https://api.golviva.com/mcp"}'
@@ -132,25 +118,10 @@ claude mcp add --transport http golviva https://api.golviva.com/mcp --header "Au
 ## What it looks like
 
 Every answer is a card you can explore: click a player, club or match inside it and the next card opens in place.
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/target1m/golviva-mcp/master/assets/predictions-dark.png">
-  <img src="https://raw.githubusercontent.com/target1m/golviva-mcp/master/assets/predictions-light.png" width="880" alt="A daily predictions card with the record of the last 7 and 16 prediction days and each call marked right or postponed, and the Premier League's projected table with every club's title, Champions League and relegation chances">
-</picture>
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/target1m/golviva-mcp/master/assets/valuations-dark.png">
-  <img src="https://raw.githubusercontent.com/target1m/golviva-mcp/master/assets/valuations-light.png" width="880" alt="A comparison card for Arda Güler, Florian Wirtz and Jamal Musiala with every valuation factor side by side, and a wonderkids ranking card">
-</picture>
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/target1m/golviva-mcp/master/assets/football-dark.png">
-  <img src="https://raw.githubusercontent.com/target1m/golviva-mcp/master/assets/football-light.png" width="880" alt="The match centre of Atlético Madrid 1–2 Barcelona with Golviva's pre-match chances, the timeline and the team statistics, and the Premier League table with its qualification and relegation zones">
-</picture>
+The [setup page](https://golviva.com/mcp) has a live demo.
 
 <sub>Cards follow the host's language (English, Turkish, German, French, Spanish, Italian, Portuguese and Arabic,
-right to left) and its light or dark theme. Screenshots show real data from November 2026; values, chances and
-tables move as Golviva updates them.</sub>
+right to left) and its light or dark theme.</sub>
 
 ## Coverage
 
@@ -286,18 +257,14 @@ answer. This repository is also an installable **plugin** with four skills:
 | [`stats-and-transfer-news`](skills/stats-and-transfer-news/SKILL.md) | Leaderboards by competition and season; transfer news with its reliability spelled out |
 
 ```
-plugin.json                       portable manifest (Agent Plugins 1.0.0) + ChatGPT/Codex listing metadata
-.claude-plugin/plugin.json        the same, for clients that read this path
+.claude-plugin/plugin.json        the plugin's manifest
 .claude-plugin/marketplace.json   makes this repository a Claude Code plugin marketplace
-.cursor-plugin/plugin.json        Cursor plugin (server + skills), also read by Grok Bot
-mcp.json                          the hosted server, for Agent Plugins hosts (Codex, ChatGPT)
 .mcp.json                         the hosted server, for Claude Code
-gemini-extension.json             Gemini CLI extension (server + skills, OAuth sign-in)
-server.json                       official MCP Registry manifest (com.golviva/golviva)
-glama.json                        Glama maintainers
 skills/<name>/SKILL.md            one workflow each
-assets/                           logo (1024 px), plugin icon, README screenshots, social preview
 ```
+
+This is the branch Claude's plugin directory reads. The manifests for other clients and the screenshots are on
+[`master`](https://github.com/target1m/golviva-mcp).
 
 ## Links
 
