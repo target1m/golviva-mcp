@@ -1,99 +1,22 @@
-<div align="center">
+# Golviva for Claude
 
-# Golviva MCP server
-
-**Who wins the match? What is every footballer really worth? Ask your assistant.**
+**Who wins the match? What is every footballer really worth? Ask Claude.**
 
 Match predictions for 26 leagues, the European club competitions and national teams, season projections,
 model-adjusted player valuations with the reasons in euros, plus live scores, match centres with where to watch and
-the official highlights, league tables as they stand, stat leaders and transfer news, in Claude, ChatGPT, Codex,
-Cursor, VS Code and any other MCP client.
-
-[Setup and live demo](https://golviva.com/mcp) · [Add to Cursor](https://cursor.com/install-mcp?name=golviva&config=eyJ1cmwiOiJodHRwczovL2FwaS5nb2x2aXZhLmNvbS9tY3AifQ%3D%3D) · [Install in VS Code](https://insiders.vscode.dev/redirect/mcp/install?name=golviva&config=%7B%22type%22%3A%22http%22%2C%22url%22%3A%22https%3A%2F%2Fapi.golviva.com%2Fmcp%22%7D)
-
-</div>
+the official highlights, league tables as they stand, stat leaders and transfer news.
 
 [Golviva](https://golviva.com/) is a football site and app built around the goal: live scores and match pages
 first, and behind them a statistical match model and its own estimated transfer value for every player in 26
-leagues, shown next to the market value with the gap explained in euros, factor by factor. This repository documents
-Golviva's **hosted MCP server**, which puts the predictions, the valuations and the live game straight into your
-assistant. Answers render as **interactive cards** in clients that support MCP Apps (Claude, ChatGPT), and as clean
-structured data everywhere else.
+leagues, shown next to the market value with the gap explained in euros, factor by factor. This plugin
+pairs Golviva's connector, which brings the predictions, the valuations and the live game into Claude, with four
+skills that tell Claude which tool to reach for and how to read the answer. Answers show as **interactive cards**.
 
-## Connect in a minute
+## Before you start
 
-Nothing to install, nothing to run. Golviva is a remote server:
-
-```
-https://api.golviva.com/mcp
-```
-
-Sign in with Apple or Google when your client asks. Every account includes a **free daily allowance** of tool
-calls; a typical question uses one to three.
-
-**Claude** (web, desktop, mobile): Customize → Connectors → **+ Add** → **Add custom connector** → name it
-*Golviva*, paste the URL and continue → sign in. Then switch it on from the **+** menu of a chat. The Free plan takes
-one custom connector; on Team and Enterprise plans an owner adds it first, under Organization settings → Connectors.
-
-**ChatGPT**: on any plan, install Golviva in one step from
-[ChatGPT's plugin directory](https://chatgpt.com/plugins/plugin_asdk_app_6afada667f248191b7e48744b6873c1e): press
-**Connect** and sign in. Or add it as a custom MCP server, which
-needs ChatGPT Business, Enterprise or Edu (Pro with read-only access), on the web: open
-[Plugins](https://chatgpt.com/plugins) → **+** → **Add custom MCP server** → name *Golviva*, paste the URL,
-authentication **OAuth** → confirm and **Create as a plugin** → sign in, then type **@Golviva** in a chat (or pick it
-from the **+** menu).
-
-**Codex** (the Codex CLI, its IDE extension and the ChatGPT desktop app share this setting):
-
-```bash
-codex mcp add golviva --url https://api.golviva.com/mcp
-codex mcp login golviva
-```
-
-**Claude Code**
-
-```bash
-claude mcp add --transport http golviva https://api.golviva.com/mcp
-```
-
-Then run `/mcp`, choose *golviva* → **Authenticate**. To get the four [skills](#skills-plugin) with it, install
-this repository as a plugin instead:
-
-```
-/plugin marketplace add target1m/golviva-mcp
-/plugin install golviva@golviva-mcp
-```
-
-**Gemini CLI**: the extension adds the server and the four [skills](#skills-plugin):
-
-```bash
-gemini extensions install https://github.com/target1m/golviva-mcp
-```
-
-Then run `/mcp auth golviva` once inside Gemini CLI to sign in.
-
-**Cursor**: use the **Add to Cursor** link above, or add it to `~/.cursor/mcp.json` and click *Needs login*:
-
-```json
-{ "mcpServers": { "golviva": { "url": "https://api.golviva.com/mcp" } } }
-```
-
-**VS Code**: use the **Install in VS Code** link above, or:
-
-```bash
-code --add-mcp '{"name":"golviva","type":"http","url":"https://api.golviva.com/mcp"}'
-```
-
-**Any other client**: add a remote (Streamable HTTP) server with the URL. The server is a standard OAuth 2.1
-resource server with its own authorization server (dynamic client registration, client ID metadata documents,
-PKCE and OpenID Connect), so clients that speak MCP authorization run the sign-in by themselves.
-
-**No browser sign-in?** Create a personal API key at [golviva.com/mcp](https://golviva.com/mcp#account) (shown
-once, revocable any time) and send it as a Bearer token:
-
-```bash
-claude mcp add --transport http golviva https://api.golviva.com/mcp --header "Authorization: Bearer fvk_your_key"
-```
+You need a Golviva account: the first time Claude uses Golviva, it opens Golviva's sign-in page, where you continue
+with Apple or Google. Every account includes a **free daily allowance** of tool calls, and a typical question uses one
+to three.
 
 ## Try asking
 
@@ -120,8 +43,8 @@ claude mcp add --transport http golviva https://api.golviva.com/mcp --header "Au
 Every answer is a card you can explore: click a player, club or match inside it and the next card opens in place.
 The [setup page](https://golviva.com/mcp) has a live demo.
 
-<sub>Cards follow the host's language (English, Turkish, German, French, Spanish, Italian, Portuguese and Arabic,
-right to left) and its light or dark theme.</sub>
+Cards follow the host's language (English, Turkish, German, French, Spanish, Italian, Portuguese and Arabic,
+right to left) and its light or dark theme.
 
 ## Coverage
 
@@ -152,9 +75,9 @@ right to left) and its light or dark theme.</sub>
 - Each side's predicted line-up is its recent starters minus the injured and suspended; the confirmed line-ups
   replace them about an hour before kick-off. A national side's squad changes with every call-up, so its
   line-ups and likeliest scorers appear only once the official ones are out (final tournaments apart).
-- Every morning before the first kick-off the model locks in its most confident calls of the day (up to 10) and
+- Every morning before the first kick-off the model locks in its most confident calls of the day and
   grades each one after the final whistle. The record over the last 7 and 30 prediction days is public on every card and
-  at [golviva.com/predictions](https://golviva.com/predictions).
+  on [Golviva's predictions page](https://golviva.com/predictions).
 - Season projections play the rest of the season out 10,000 times with the same ratings and are refreshed every
   6 hours.
 - These are model probabilities for information, not betting advice.
@@ -163,7 +86,7 @@ right to left) and its light or dark theme.</sub>
 
 Golviva starts from the market value and expresses **where it disagrees**. Each factor multiplies the value,
 every factor is bounded, and thin data keeps the estimate close to the market rather than inventing a story. The
-answer tells the gap in euros, the way golviva.com's player pages do: one sentence with the main reasons ("Golviva
+answer tells the gap in euros, the way Golviva's player pages do: one sentence with the main reasons ("Golviva
 rates Arda Güler €8M above the market, mainly because of his performance and his age", November 2026) and each
 factor's share, which add up to the gap.
 
@@ -176,14 +99,13 @@ factor's share, which add up to the gap.
 
 Within **±5 %** of the market the verdict is *fair*; above it the market undervalues the player, below it the
 market overvalues him. Every call is checked against what happened next: the model is backtested against later
-market moves and real transfer fees. More on the model: [golviva.com/about](https://golviva.com/about).
+market moves and real transfer fees. [More about the model](https://golviva.com/about).
 
 ## Tools
 
-18 tools, **all read-only**: Golviva never posts, buys or changes anything. Each one declares a title, all four
-MCP hints (`readOnlyHint`, `destructiveHint`, `idempotentHint`, `openWorldHint`) and its OAuth security scheme,
-so your client can show what a call does before you allow it. Most arguments take plain names ("Arda Güler",
-"Süper Lig", "Turkey") as well as ids.
+Every tool is **read-only**: Golviva never posts, buys or changes anything, and each tool says so, so Claude can show
+what a call does before you allow it. Most arguments take plain names ("Arda Güler", "Süper Lig", "Turkey") as well as
+ids.
 
 ### Predictions
 
@@ -191,7 +113,7 @@ so your client can show what a call does before you allow it. Most arguments tak
 |---|---|
 | `get_match_prediction` | Golviva's prediction for one match, by match id, team (its next match) or league (its upcoming matches): home win, draw and away win chances, the likeliest scores, total goals and both teams to score, the likeliest scorers, the predicted line-ups (the confirmed ones about an hour before kick-off), corners and cards and, after the final whistle, whether it came in. |
 | `get_season_projection` | A league's projected final table: the rest of the season played out 10,000 times, with each club's chance of the title, the top four and the Champions League places, Europe and relegation (promotion in the Championship), and its expected points. |
-| `get_predictions` | Golviva's daily match predictions: the model's most confident calls of the day (up to 10), locked in every morning before the first kick-off, each with the model's probability, the likeliest score and scorer, the live or final score and whether it came in, plus the hit rate over the last 7 and 30 days. |
+| `get_predictions` | Golviva's daily match predictions: the model's most confident calls of the day, locked in every morning before the first kick-off, each with the model's probability, the likeliest score and scorer, the live or final score and whether it came in, plus the hit rate over the last 7 and 30 days. |
 
 ### Valuations
 
@@ -228,26 +150,24 @@ so your client can show what a call does before you allow it. Most arguments tak
 | `get_stat_leaders` | Season leaderboards (goals, assists, goals + assists, minutes, appearances) per competition, across national-team competitions, or across all competitions combined. |
 | `get_transfer_news` | Latest confirmed transfers and rumours with fees, clubs, reliability and dates. |
 
-Every argument, type and default, generated from the server's own registrations:
-[`skills/value-and-compare-players/references/tools.md`](skills/value-and-compare-players/references/tools.md).
+The value-and-compare-players skill carries a [reference of every argument](skills/value-and-compare-players/references/tools.md).
 
 ## Privacy & limits
 
 - **Read-only.** No tool writes, posts, buys or deletes anything.
-- **You sign in with Apple or Google.** Golviva sees the tool calls your assistant makes, never your
-  conversation. If your assistant asks for it when you connect (ChatGPT does), Golviva shares your account's
-  e-mail address and name with it; the sign-in screen says so before you allow it.
-- **Your country, for TV listings only.** `get_match` lists the channels of the country your assistant passes (ChatGPT
-  may send an approximate location); it is used for that answer and not stored.
-- **Free daily allowance** for every account. Usage, connected apps and API keys live at
-  [golviva.com/mcp](https://golviva.com/mcp#account); disconnecting an app ends its access immediately.
+- **You sign in with Apple or Google.** Golviva sees the tool calls Claude makes, never your conversation.
+  If Claude asks for it when you connect, Golviva shares your account's e-mail address and name with it; the sign-in
+  screen says so before you allow it.
+- **Your country, for TV listings only.** `get_match` lists the channels of the country Claude passes; it is used for that answer and not stored.
+- **Free daily allowance** for every account. Your usage and connected apps are on your
+  [account page](https://golviva.com/mcp#account); disconnecting an app ends its access immediately.
+- **What the plugin is.** Text and one connector address. It has no code of its own and stores nothing.
 - Full details: [privacy policy](https://golviva.com/privacy) · [terms of service](https://golviva.com/terms) ·
   [help & support](https://golviva.com/support).
 
-## Skills (plugin)
+## Skills
 
-The tools are the capability; the skills are the judgement about which tool to reach for and how to read the
-answer. This repository is also an installable **plugin** with four skills:
+The tools are the capability; the skills are the judgement about which tool to reach for and how to read the answer.
 
 | Skill | What it teaches |
 |---|---|
@@ -256,27 +176,15 @@ answer. This repository is also an installable **plugin** with four skills:
 | [`scout-and-rank-players`](skills/scout-and-rank-players/SKILL.md) | Turn a scouting brief into filters, pick the right ranking, read squads, leagues and national teams |
 | [`stats-and-transfer-news`](skills/stats-and-transfer-news/SKILL.md) | Leaderboards by competition and season; transfer news with its reliability spelled out |
 
-```
-.claude-plugin/plugin.json        the plugin's manifest
-.claude-plugin/marketplace.json   makes this repository a Claude Code plugin marketplace
-.mcp.json                         the hosted server, for Claude Code
-skills/<name>/SKILL.md            one workflow each
-```
-
-This is the branch Claude's plugin directory reads. The manifests for other clients and the screenshots are on
-[`master`](https://github.com/target1m/golviva-mcp).
-
 ## Links
 
-- Golviva: <https://golviva.com/>
-- MCP setup page with a live demo: <https://golviva.com/mcp>
-- Today's predictions and the model's record: <https://golviva.com/predictions>
-- How the models work: <https://golviva.com/about>
-- Privacy: <https://golviva.com/privacy> · Terms: <https://golviva.com/terms>
-- Help & support: <https://golviva.com/support> · support@golviva.com
-- Security reports: [SECURITY.md](SECURITY.md)
+- [Golviva](https://golviva.com/)
+- [Setup page with a live demo](https://golviva.com/mcp)
+- [Today's predictions and the model's record](https://golviva.com/predictions)
+- [How the models work](https://golviva.com/about)
+- [Privacy policy](https://golviva.com/privacy) and [terms of service](https://golviva.com/terms)
+- [Help and support](https://golviva.com/support), or support@golviva.com
 
-## About this repository
-
-Documentation, manifests and skills for a hosted service; Golviva's own source is not public. Questions, bugs
-and ideas about the MCP server are welcome as [issues](https://github.com/target1m/golviva-mcp/issues).
+Golviva's own source is not public. Questions, bugs and ideas are welcome as
+[issues](https://github.com/target1m/golviva-mcp/issues). Setup for other apps, and screenshots, are on the
+repository's [main page](https://github.com/target1m/golviva-mcp).
